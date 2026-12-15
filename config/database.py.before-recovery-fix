@@ -1,0 +1,70 @@
+import os
+
+from sqlalchemy import create_engine
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
+
+
+# ========================================
+# POSTGRESQL DATABASE CONFIGURATION
+# ========================================
+
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql+psycopg://healthcare_app:tamara2026@127.0.0.1:5432/healthcare_iomt"
+)
+
+
+# ========================================
+# SQLALCHEMY BASE
+# ========================================
+
+class Base(DeclarativeBase):
+    pass
+
+
+# ========================================
+# DATABASE ENGINE
+# ========================================
+
+engine = create_engine(
+    DATABASE_URL,
+    pool_pre_ping=True,
+    future=True,
+)
+
+
+# ========================================
+# DATABASE SESSION
+# ========================================
+
+SessionLocal = sessionmaker(
+    bind=engine,
+    autoflush=False,
+    autocommit=False,
+)
+
+
+# ========================================
+# INITIALIZE DATABASE
+# ========================================
+
+def initialize_database():
+    import models.healthcare  # noqa: F401
+
+    Base.metadata.create_all(bind=engine)
+
+
+# ========================================
+# DATABASE DEPENDENCY
+# ========================================
+
+def get_db():
+    db = SessionLocal()
+
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+initialize_database()

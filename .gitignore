@@ -1,0 +1,9 @@
+aes.key
+identity_keys/
+blockchain_data.json
+healthcare_iomt.db
+__pycache__/
+*.pyc
+venv/
+# Local backend authentication secrets
+.secrets/
